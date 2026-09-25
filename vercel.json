@@ -1,7 +1,7 @@
 {
   "functions": {
     "server.js": {
-      "includeFiles": "{.medusa/server/**,node_modules/@medusajs/**}",
+      "includeFiles": "{.medusa/server/**,node_modules/@medusajs/**,node_modules/stripe/**}",
       "maxDuration": 60
     }
   },
