@@ -24,6 +24,8 @@ const authCors = process.env.AUTH_CORS || `${adminCors},${storeCors}`
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    redisUrl: process.env.REDIS_URL,
+    workerMode: (process.env.MEDUSA_WORKER_MODE as "shared" | "worker" | "server") || "shared",
     databaseDriverOptions: {
       connection: {
         ssl: { rejectUnauthorized: false },
@@ -43,6 +45,36 @@ module.exports = defineConfig({
     }
   },
   modules: [
+    {
+      resolve: "@medusajs/medusa/event-bus-redis",
+      options: {
+        redisUrl: process.env.REDIS_URL,
+      },
+    },
+    {
+      resolve: "@medusajs/medusa/file",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/file-s3",
+            id: "s3",
+            options: {
+              file_url: process.env.S3_FILE_URL,
+              access_key_id: process.env.S3_ACCESS_KEY_ID,
+              secret_access_key: process.env.S3_SECRET_ACCESS_KEY,
+              region: process.env.S3_REGION,
+              bucket: process.env.S3_BUCKET,
+              endpoint: process.env.S3_ENDPOINT,
+              prefix: process.env.S3_PREFIX,
+              cache_control: process.env.S3_CACHE_CONTROL,
+              additional_client_config: {
+                forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+              },
+            },
+          },
+        ],
+      },
+    },
     {
       resolve: "./src/modules/wishlist",
     },
