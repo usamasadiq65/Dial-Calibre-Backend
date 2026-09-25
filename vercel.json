@@ -1,7 +1,10 @@
 {
   "functions": {
     "server.js": {
-      "includeFiles": ".medusa/server/**",
+      "includeFiles": [
+        ".medusa/server/**",
+        "node_modules/@medusajs/draft-order/**"
+      ],
       "maxDuration": 60
     }
   },
