@@ -1,4 +1,10 @@
 {
+  "functions": {
+    "server.js": {
+      "includeFiles": ".medusa/server/**",
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",
