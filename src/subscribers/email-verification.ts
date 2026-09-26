@@ -25,7 +25,7 @@ export default async function emailVerificationHandler({
 
   const resend = new Resend(apiKey)
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
-  const storefrontUrl = process.env.STORE_URL || "http://localhost:8000"
+  const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
   
   // Point directly to /verify-account route on storefront
   const confirmUrl = `${storefrontUrl}/verify-account?code=${encodeURIComponent(code)}&email=${encodeURIComponent(entity_id)}`
