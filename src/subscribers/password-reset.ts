@@ -25,7 +25,7 @@ export default async function passwordResetHandler({
 
   const resend = new Resend(apiKey)
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
-  const storefrontUrl = process.env.STORE_URL || "http://localhost:8000"
+  const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
   
   // Point directly to /reset-password route on storefront
   const resetUrl = `${storefrontUrl}/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(entity_id)}`

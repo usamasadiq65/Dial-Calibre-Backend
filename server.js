@@ -7,7 +7,7 @@ try {
 
 // Ensure production environment and server worker mode for Vercel
 process.env.NODE_ENV = process.env.NODE_ENV || "production";
-process.env.MEDUSA_WORKER_MODE = process.env.MEDUSA_WORKER_MODE || "server";
+process.env.MEDUSA_WORKER_MODE = process.env.MEDUSA_WORKER_MODE || "shared";
 
 // Medusa in production resolves relative paths and assets from the generated .medusa/server directory
 const serverDir = path.resolve(__dirname, ".medusa/server");
