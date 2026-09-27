@@ -1,6 +1,6 @@
 // Dial Calibre Official Email Logo Asset
-// Uses high-speed Cloudflare CDN direct HTTPS URL to guarantee 100% reliable rendering in Gmail, Outlook, Apple Mail & mobile devices.
-export const DIAL_CALIBRE_LOGO_URL = "https://iili.io/nT4lLKl.png"
+// Uses verified production storefront public asset direct HTTPS URL (HTTP 200 image/jpeg).
+export const DIAL_CALIBRE_LOGO_URL = "https://www.dialcalibre.pk/images/logo/logo.jpeg"
 
 export const DIAL_CALIBRE_EMAIL_HEADER = `
   <div style="text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 2px solid #000000;">

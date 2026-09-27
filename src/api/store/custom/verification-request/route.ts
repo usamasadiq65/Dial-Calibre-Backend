@@ -31,7 +31,11 @@ export async function POST(
     const providerIdentity = providerIdentities[0]
     if (!providerIdentity || !providerIdentity.auth_identity_id) {
       console.warn(`[VerificationRequestAPI] No auth identity found for: ${normalizedEmail}`)
-      return res.status(404).json({ message: "Account identity not found for the provided email." })
+      // Security: Do not expose account existence, do not generate token, do not call sendEmail()
+      return res.status(200).json({
+        success: true,
+        message: "If an account exists with this email, a verification link has been sent.",
+      })
     }
 
     // Request verification code from Medusa auth module
