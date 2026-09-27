@@ -1,6 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { Modules } from "@medusajs/framework/utils"
-import { Resend } from "resend"
+import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
 
 type OrderCanceledEventData = {
@@ -11,7 +11,6 @@ export default async function orderCanceledHandler({
   event: { data },
   container,
 }: SubscriberArgs<OrderCanceledEventData>) {
-  const apiKey = process.env.RESEND_API_KEY
   const orderId = data?.id
 
   if (!orderId) {
@@ -37,19 +36,12 @@ export default async function orderCanceledHandler({
     console.log(`📧 Email: ${recipientEmail}`)
     console.log(`==================================================\n`)
 
-    if (!apiKey) {
-      return
-    }
-
-    // In local development, Resend sandbox (onboarding@resend.dev) disallows test domains like @example.com
     if (recipientEmail.endsWith("@example.com") || recipientEmail.endsWith("@test.com")) {
-      console.log(`[OrderCanceledSubscriber] Test domain detected for (${recipientEmail}). Skipping Resend sandbox email dispatch.`)
+      console.log(`[OrderCanceledSubscriber] Test domain detected for (${recipientEmail}). Skipping email dispatch.`)
       return
     }
 
-    const resend = new Resend(apiKey)
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
-    const storefrontUrl = process.env.STORE_URL || "http://localhost:8000"
+    const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
 
     const itemsListHtml = (order.items || [])
       .map(
@@ -61,8 +53,7 @@ export default async function orderCanceledHandler({
       )
       .join("")
 
-    const response = await resend.emails.send({
-      from: fromEmail,
+    const result = await sendEmail({
       to: recipientEmail,
       subject: `Order Cancellation Confirmed — Dial Calibre (${displayId})`,
       html: `
@@ -105,10 +96,10 @@ export default async function orderCanceledHandler({
       `,
     })
 
-    if (response.error) {
-      console.error("[OrderCanceledSubscriber] Resend Error:", response.error)
+    if (!result.success) {
+      console.error("[OrderCanceledSubscriber] Email dispatch error:", result.error)
     } else {
-      console.log("[OrderCanceledSubscriber] Cancellation email sent successfully:", response.data?.id)
+      console.log("[OrderCanceledSubscriber] Cancellation email sent successfully:", result.messageId)
     }
   } catch (error) {
     console.error(`[OrderCanceledSubscriber] Error handling order.canceled for ${orderId}:`, error)

@@ -1,6 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { Modules } from "@medusajs/framework/utils"
-import { Resend } from "resend"
+import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
 
 type OrderPlacedEventData = {
@@ -11,7 +11,6 @@ export default async function orderPlacedHandler({
   event: { data },
   container,
 }: SubscriberArgs<OrderPlacedEventData>) {
-  const apiKey = process.env.RESEND_API_KEY
   const orderId = data?.id
 
   if (!orderId) {
@@ -58,25 +57,17 @@ export default async function orderPlacedHandler({
     console.log(`💵 Payment: Cash on Delivery (COD)`)
     console.log(`==================================================\n`)
 
-    if (!apiKey) {
-      console.warn("[OrderPlacedSubscriber] RESEND_API_KEY is not defined in environment. Skipping email dispatch.")
-      return
-    }
-
     if (!recipientEmail) {
       console.warn("[OrderPlacedSubscriber] Order has no email address. Skipping email dispatch.")
       return
     }
 
-    // In local development, Resend sandbox (onboarding@resend.dev) disallows test domains like @example.com
     if (recipientEmail.endsWith("@example.com") || recipientEmail.endsWith("@test.com")) {
-      console.log(`[OrderPlacedSubscriber] Test domain detected for (${recipientEmail}). Skipping Resend sandbox email dispatch.`)
+      console.log(`[OrderPlacedSubscriber] Test domain detected for (${recipientEmail}). Skipping email dispatch.`)
       return
     }
 
-    const resend = new Resend(apiKey)
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
-    const storefrontUrl = process.env.STORE_URL || "http://localhost:8000"
+    const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
     const trackingUrl = `${storefrontUrl}/pk/order/${order.id}/confirmed`
 
     const itemsHtml = (order.items || [])
@@ -98,8 +89,7 @@ export default async function orderPlacedHandler({
       )
       .join("")
 
-    const response = await resend.emails.send({
-      from: fromEmail,
+    const result = await sendEmail({
       to: recipientEmail,
       subject: `Order Confirmation — Dial Calibre (${displayId})`,
       html: `
@@ -163,10 +153,10 @@ export default async function orderPlacedHandler({
       `,
     })
 
-    if (response.error) {
-      console.error("[OrderPlacedSubscriber] Resend Error:", response.error)
+    if (!result.success) {
+      console.error("[OrderPlacedSubscriber] Email dispatch error:", result.error)
     } else {
-      console.log("[OrderPlacedSubscriber] Order confirmation email dispatched successfully:", response)
+      console.log("[OrderPlacedSubscriber] Order confirmation email dispatched successfully:", result.messageId)
     }
   } catch (error) {
     console.error(`[OrderPlacedSubscriber] Error handling order.placed for ${orderId}:`, error)

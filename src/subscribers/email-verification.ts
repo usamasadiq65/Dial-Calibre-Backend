@@ -1,5 +1,5 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
-import { Resend } from "resend"
+import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
 
 type EmailVerificationEventData = {
@@ -11,20 +11,12 @@ type EmailVerificationEventData = {
 export default async function emailVerificationHandler({
   event: { data },
 }: SubscriberArgs<EmailVerificationEventData>) {
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey) {
-    console.error("[EmailVerificationSubscriber] RESEND_API_KEY is not defined in environment.")
-    return
-  }
-
   const { entity_id, code } = data
   if (!entity_id || !code) {
     console.warn("[EmailVerificationSubscriber] Missing entity_id or code in event payload.")
     return
   }
 
-  const resend = new Resend(apiKey)
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
   const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
   
   // Point directly to /verify-account route on storefront
@@ -33,8 +25,7 @@ export default async function emailVerificationHandler({
   console.log(`[EmailVerificationSubscriber] Initiating account verification email dispatch for: ${entity_id}`)
 
   try {
-    const response = await resend.emails.send({
-      from: fromEmail,
+    const result = await sendEmail({
       to: entity_id,
       subject: "Verify your Dial Calibre Account",
       html: `
@@ -61,13 +52,13 @@ export default async function emailVerificationHandler({
       `,
     })
 
-    if (response.error) {
-      console.error("[EmailVerificationSubscriber] Resend Error:", response.error)
+    if (!result.success) {
+      console.error("[EmailVerificationSubscriber] Email dispatch error:", result.error)
     } else {
-      console.log("[EmailVerificationSubscriber] Verification email dispatched successfully:", response)
+      console.log("[EmailVerificationSubscriber] Verification email dispatched successfully:", result.messageId)
     }
   } catch (error) {
-    console.error("[EmailVerificationSubscriber] Failed to send verification email via Resend:", error)
+    console.error("[EmailVerificationSubscriber] Failed to send verification email via SMTP:", error)
   }
 }
 

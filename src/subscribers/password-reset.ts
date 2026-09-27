@@ -1,5 +1,5 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
-import { Resend } from "resend"
+import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
 
 type PasswordResetEventData = {
@@ -11,20 +11,12 @@ type PasswordResetEventData = {
 export default async function passwordResetHandler({
   event: { data },
 }: SubscriberArgs<PasswordResetEventData>) {
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey) {
-    console.error("[PasswordResetSubscriber] RESEND_API_KEY is not defined in environment.")
-    return
-  }
-
   const { entity_id, token } = data
   if (!entity_id || !token) {
     console.warn("[PasswordResetSubscriber] Missing entity_id or token in event payload.")
     return
   }
 
-  const resend = new Resend(apiKey)
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
   const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
   
   // Point directly to /reset-password route on storefront
@@ -33,8 +25,7 @@ export default async function passwordResetHandler({
   console.log(`[PasswordResetSubscriber] Initiating password reset email dispatch for: ${entity_id}`)
 
   try {
-    const response = await resend.emails.send({
-      from: fromEmail,
+    const result = await sendEmail({
       to: entity_id,
       subject: "Reset your Dial Calibre Account Password",
       html: `
@@ -64,13 +55,13 @@ export default async function passwordResetHandler({
       `,
     })
 
-    if (response.error) {
-      console.error("[PasswordResetSubscriber] Resend Error:", response.error)
+    if (!result.success) {
+      console.error("[PasswordResetSubscriber] Email dispatch error:", result.error)
     } else {
-      console.log("[PasswordResetSubscriber] Resend email dispatched successfully:", response)
+      console.log("[PasswordResetSubscriber] Reset email dispatched successfully via SMTP:", result.messageId)
     }
   } catch (error) {
-    console.error("[PasswordResetSubscriber] Failed to send password reset email via Resend:", error)
+    console.error("[PasswordResetSubscriber] Failed to send password reset email via SMTP:", error)
   }
 }
 

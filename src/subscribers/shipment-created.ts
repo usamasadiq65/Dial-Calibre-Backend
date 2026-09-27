@@ -1,5 +1,5 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
-import { Resend } from "resend"
+import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
 
 type ShipmentCreatedEventData = {
@@ -10,7 +10,6 @@ export default async function shipmentCreatedHandler({
   event: { data },
   container,
 }: SubscriberArgs<ShipmentCreatedEventData>) {
-  const apiKey = process.env.RESEND_API_KEY
   const fulfillmentId = data?.id
 
   if (!fulfillmentId) {
@@ -49,7 +48,7 @@ export default async function shipmentCreatedHandler({
       .filter(Boolean)
 
     const trackingNumberStr = trackingNumbers.join(", ") || "Issued at Courier Desk"
-    const trackingUrlStr = trackingUrls[0] || `${process.env.STORE_URL || "http://localhost:8000"}/pk/order/${order.id}/confirmed`
+    const trackingUrlStr = trackingUrls[0] || `${process.env.STORE_URL || "https://dialcalibre.pk"}/pk/order/${order.id}/confirmed`
 
     console.log(`\n==================================================`)
     console.log(`[ShipmentCreatedSubscriber] SHIPMENT CREATED FOR ORDER: ${displayId} (${order.id})`)
@@ -58,15 +57,11 @@ export default async function shipmentCreatedHandler({
     console.log(`🔗 Tracking URL: ${trackingUrlStr}`)
     console.log(`==================================================\n`)
 
-    if (!apiKey || !order.email) {
+    if (!order.email) {
       return
     }
 
-    const resend = new Resend(apiKey)
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
-
-    const response = await resend.emails.send({
-      from: fromEmail,
+    const result = await sendEmail({
       to: order.email,
       subject: `Your Dial Calibre Order Has Shipped (${displayId})`,
       html: `
@@ -103,10 +98,10 @@ export default async function shipmentCreatedHandler({
       `,
     })
 
-    if (response.error) {
-      console.error("[ShipmentCreatedSubscriber] Resend Error:", response.error)
+    if (!result.success) {
+      console.error("[ShipmentCreatedSubscriber] Email dispatch error:", result.error)
     } else {
-      console.log("[ShipmentCreatedSubscriber] Shipment email dispatched successfully:", response)
+      console.log("[ShipmentCreatedSubscriber] Shipment email dispatched successfully:", result.messageId)
     }
   } catch (error) {
     console.error(`[ShipmentCreatedSubscriber] Error handling shipment.created for ${fulfillmentId}:`, error)
