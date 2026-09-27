@@ -20,7 +20,7 @@ let transporterInstance: Transporter | null = null
 
 function getTransporter(): Transporter | null {
   const host = process.env.SMTP_HOST || "smtp.purelymail.com"
-  const port = parseInt(process.env.SMTP_PORT || "465", 10)
+  const port = parseInt(process.env.SMTP_PORT || "587", 10)
   const user = process.env.SMTP_USER || "orders@dialcalibre.pk"
   const pass = process.env.SMTP_PASS
 
@@ -30,7 +30,7 @@ function getTransporter(): Transporter | null {
   }
 
   if (!transporterInstance) {
-    const isSecure = process.env.SMTP_SECURE === "false" ? false : port === 465
+    const isSecure = process.env.SMTP_SECURE === "true" ? true : port === 465
 
     transporterInstance = nodemailer.createTransport({
       host,
@@ -42,6 +42,7 @@ function getTransporter(): Transporter | null {
       },
       tls: {
         rejectUnauthorized: true,
+        minVersion: "TLSv1.2",
       },
     })
   }
