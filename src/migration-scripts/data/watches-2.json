@@ -1,0 +1,496 @@
+[
+    {
+        "title": "Citizen Eagle 7 Automatic Champagne Dial",
+        "handle": "citizen-eagle-7-automatic-champagne-dial",
+        "description": "A classic vintage Citizen automatic timepiece from the celebrated Eagle 7 series. Features an elegant champagne sunray dial decorated with the iconic red and silver Eagle crest, prominent Arabic indices at 12 and 6 o'clock, faceted hour markers, and an Arabic-English dual language day-date calendar complication.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 18500,
+        "images": [
+            "/assets/chatgpt-gemini-images/citizen-champagne.png"
+        ],
+        "metadata": {
+            "maison": "Citizen",
+            "reference": "4-281080 (Miyota 8200 Era)",
+            "year": "c. 1980s-1990s",
+            "movement": "Automatic, Calibre 8200 (21 Jewels) with hand-winding capability",
+            "caseSize": "36mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Good (Authentic vintage character showing minor surface wear)",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Light hairline scratches on the stainless steel bezel and multi-link bracelet from prior preservation."
+        }
+    },
+    {
+        "title": "Citizen Eagle 7 Octagonal Cal. 8200",
+        "handle": "citizen-eagle-7-octagonal-cal-8200",
+        "description": "A highly distinct vintage Citizen piece boasting an industrial octagonal case layout accented by four corner rivets. The deep matte blue dial holds matching block hour markers, an integrated English day-date calendar display at 3 o'clock, and the signature Eagle 7 symbol at 6 o'clock, paired alongside a retro flat-link steel bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 22000,
+        "images": [
+            "/assets/chatgpt-gemini-images/citizen-octagonal.png"
+        ],
+        "metadata": {
+            "maison": "Citizen",
+            "reference": "4-R02214 RC (or similar 8200 geometric case variant)",
+            "year": "c. 1980-1989",
+            "movement": "Automatic, Calibre 8200 (21 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Fair to Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Honest vintage wear with surface abrasions across the crystal, minor fading to the dial surface paint, and soft scuffs on the integrated bracelet."
+        }
+    },
+    {
+        "title": "Omax Geneva 17 Jewels Shockproof Two-Tone",
+        "handle": "omax-geneva-17-jewels-shockproof-two-tone",
+        "description": "An eye-catching retro Swiss-heritage Omax Geneva dress watch displaying a striking contrast-heavy inner sector dial structure. Features a deep royal blue center disk wrapped by a textured golden-hued outer ring containing raised indices and a horizontal day-date calendar layout at 3 o'clock.",
+        "category_handles": [
+            "mens-watches",
+            "mechanical",
+            "vintage"
+        ],
+        "price_pkr": 14500,
+        "images": [
+            "/assets/chatgpt-gemini-images/omax-blue-gold.png"
+        ],
+        "metadata": {
+            "maison": "Omax",
+            "reference": "Vintage Geneva Series (Cal. AS/ST or similar)",
+            "year": "c. 1970s Era",
+            "movement": "Manual-Winding Mechanical, 17 Jewels Shockproof",
+            "caseSize": "36mm",
+            "material": "Stainless Steel Case & Bracelet",
+            "origin": "Swiss Made (As marked on dial)",
+            "condition": "Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Light superficial scratches present across the acrylic crystal dome and outer steel casing edges."
+        }
+    },
+    {
+        "title": "Orient Multi-Year Calendar Blue Dial",
+        "handle": "orient-multi-year-calendar-blue-dial",
+        "description": "The quintessential vintage Orient multi-year calendar watch. Features an oversized retro cushion-shaped case framing a multi-complication blue dial. Outfitted with upper and lower calendar aperture discs allowing tracking of months, years, and days of the week alongside a standard 3 o'clock day-date window.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 32500,
+        "images": [
+            "/assets/chatgpt-gemini-images/orient-multi-calendar.png"
+        ],
+        "metadata": {
+            "maison": "Orient",
+            "reference": "Y469672-4A (or closely related Cal. 469 variant)",
+            "year": "c. 1970s-1980s",
+            "movement": "Automatic, Calibre 469 (21 Jewels) with dedicated calendar quickset pusher at 2 o'clock",
+            "caseSize": "42mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Mild aging evident on the internal calendar print discs and light scuffs along the high-polished cushion steel flanks."
+        }
+    },
+    {
+        "title": "Orient Crystal 21 Jewels Olive Ombre",
+        "handle": "orient-crystal-21-jewels-olive-ombre",
+        "description": "A beautiful vintage Orient Crystal series watch featuring a unique oval-shield inner bezel layout. The olive-green dial transitions into a darkened ombre perimeter, complemented by thick block indices, a dual Arabic-English language day-date calendar, and a premium steel mesh bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 19500,
+        "images": [
+            "/assets/chatgpt-gemini-images/orient-olive-mesh.png"
+        ],
+        "metadata": {
+            "maison": "Orient",
+            "reference": "469F641 (or similar retro shield-bezel series)",
+            "year": "c. 1980s",
+            "movement": "Automatic, Calibre 469 Series (21 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Excellent",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Remarkably clean vintage condition with minimal faint storage marks visible on the case profile."
+        }
+    },
+    {
+        "title": "Orient Crystal 21 Jewels Sunray Blue",
+        "handle": "orient-crystal-21-jewels-sunray-blue",
+        "description": "An elegant modern-classic iteration of the Orient Crystal lineage. Features a rich blue sunray dial that interacts beautifully with light, adorned with a golden Orient coat-of-arms crest, gold-toned baton hands, and a framed gold day-date box. Elegantly completed by a matching stainless steel mesh strap.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "sport"
+        ],
+        "price_pkr": 24500,
+        "images": [
+            "/assets/chatgpt-gemini-images/orient-blue-mesh.png"
+        ],
+        "metadata": {
+            "maison": "Orient",
+            "reference": "FAB00004D9 (or similar modern 3 Star/Crystal re-issue variant)",
+            "year": "Modern Era Production",
+            "movement": "Automatic, Calibre 469 / F49 Precision Mechanical",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Mint / Near-New",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Presents in near flawless condition with no notable scratches or imperfections on the crystal, casing, or mesh strap."
+        }
+    },
+    {
+        "title": "Orient 3 Star 'Argentina Flag' Edition",
+        "handle": "orient-3-star-argentina-flag-edition",
+        "description": "A rare and collectible vintage Orient 3 Star automatic timepiece sporting a unique vertical tricolor dial themed after the flag of Argentina (sky blue and white stripes). Built with a fluted golden inner bezel ring, raised square block indices, split separate windows for Day and Date, and a jubilee-style steel bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 26500,
+        "images": [
+            "/assets/chatgpt-gemini-images/orient-argentina-flag.png"
+        ],
+        "metadata": {
+            "maison": "Orient",
+            "reference": "LH L469617A-7A (or specialized country-flag series variant)",
+            "year": "c. 1980s-1990s",
+            "movement": "Automatic, Calibre 469 Series (21 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel with Gold-Plated Accents",
+            "origin": "Japan",
+            "condition": "Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Minor micro-scratching on the acrylic crystal face and subtle wear along the links of the jubilee bracelet."
+        }
+    },
+    {
+        "title": "Seiko Alba Standard Quartz",
+        "handle": "seiko-alba-standard-quartz-aqgk474",
+        "description": "A sleek and reliable daily timepiece from Seiko's Alba sub-brand. It features a bold black dial with a unique radial textured pattern, dynamic Arabic numerals at 12, 6, and 9 o'clock, and luminescent stick indices. Built with a robust stainless steel case, an integrated multi-link steel bracelet, and 100 meters (10 BAR) of water resistance.",
+        "category_handles": [
+            "mens-watches",
+            "quartz",
+            "sport"
+        ],
+        "price_pkr": 11500,
+        "images": [
+            "/assets/chatgpt-gemini-images/alba-quartz.png"
+        ],
+        "metadata": {
+            "maison": "Alba (by Seiko)",
+            "reference": "AQGK474 (or similar AIGT/VX42 series case variant)",
+            "year": "Modern Era Production",
+            "movement": "Quartz, Japanese Caliber VX42 / VJ22 Precision Movement",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Excellent",
+            "boxAndPapers": "Watch only",
+            "imperfections": "No major flaws or signs of wear visible; presents in near-mint cosmetic state."
+        }
+    },
+    {
+        "title": "Rado Voyager Automatic Cushion Case",
+        "handle": "rado-voyager-automatic-cushion-case",
+        "description": "An iconic vintage Rado Voyager highlighting a stunning cushion-shaped gold-plated case design. Features a gleaming champagne sunburst dial, a rotating red Rado anchor insignia, sparkling diamond-set hour markers, and an integrated two-tone stainless steel and gold-plated bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 38500,
+        "images": [
+            "/assets/chatgpt-gemini-images/rado-voyager-cushion.png"
+        ],
+        "metadata": {
+            "maison": "Rado",
+            "reference": "Voyager 636.3582.4 (or similar ETA 2836 variant)",
+            "year": "c. 1980s",
+            "movement": "Automatic, Swiss ETA 2836-2 (25 Jewels)",
+            "caseSize": "36mm",
+            "material": "Two-Tone Stainless Steel & Gold Plating",
+            "origin": "Switzerland",
+            "condition": "Excellent",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Presents beautifully with minimal hairline storage marks visible on the high-polished gold case surfaces."
+        }
+    },
+    {
+        "title": "Rado Voyager Fluted Bezel Champagne Dial",
+        "handle": "rado-voyager-fluted-bezel-champagne-dial",
+        "description": "A classic vintage Swiss dress watch from the Rado Voyager collection. Outfitted with an elegant gold-plated fluted bezel, a pristine champagne dial hosting stick hour indices, the iconic rotating red anchor motif at 12 o'clock, and a comfortable stainless steel jubilee-style bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 34500,
+        "images": [
+            "/assets/chatgpt-gemini-images/rado-voyager-fluted.png"
+        ],
+        "metadata": {
+            "maison": "Rado",
+            "reference": "Voyager 636.3429.4 (or related fluted series)",
+            "year": "c. 1980s-1990s",
+            "movement": "Automatic, Swiss ETA Caliber",
+            "caseSize": "36mm",
+            "material": "Stainless Steel with Gold-Plated Bezel",
+            "origin": "Switzerland",
+            "condition": "Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Honest vintage wear with light scratching on the acrylic crystal and soft fading to the gold plating on the crown."
+        }
+    },
+    {
+        "title": "Ricoh Automatic Brown Sunray Dial",
+        "handle": "ricoh-automatic-brown-sunray-dial",
+        "description": "A refined vintage Japanese timepiece from Ricoh featuring a captivating deep chocolate brown sunray dial. Outfitted with block hour markers, a day-date aperture at 3 o'clock, a distinct red maple leaf emblem at 6 o'clock, and a sleek brushed steel case matched with a retro flat-link expansion bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 16500,
+        "images": [
+            "/assets/chatgpt-gemini-images/ricoh-brown-sunray.png"
+        ],
+        "metadata": {
+            "maison": "Ricoh",
+            "reference": "Vintage Ricoh Automatic series",
+            "year": "c. 1970s-1980s",
+            "movement": "Automatic, Ricoh Japanese Caliber (21 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Excellent",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Clean cosmetic state with only very faint micro-abrasions on the polished bezel edges."
+        }
+    },
+    {
+        "title": "Ricoh 17 Jewels Shockproof Maroon Sector Dial",
+        "handle": "ricoh-17-jewels-shockproof-maroon-sector-dial",
+        "description": "A bold, avant-garde vintage Ricoh mechanical watch. Features a rich maroon center disk bordered by a vibrant multi-colored pink and gold sector track. Finished with golden pencil hands, a date window at 3 o'clock, and a classic integrated H-link stainless steel bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "mechanical",
+            "vintage"
+        ],
+        "price_pkr": 13500,
+        "images": [
+            "/assets/chatgpt-gemini-images/ricoh-maroon-sector.png"
+        ],
+        "metadata": {
+            "maison": "Ricoh",
+            "reference": "Vintage Shockproof Series",
+            "year": "c. 1970s",
+            "movement": "Manual-Winding Mechanical, 17 Jewels",
+            "caseSize": "36mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Fair",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Displays signs of age with scattered scratches on the crystal face and light surface scuffs throughout the steel casing."
+        }
+    },
+    {
+        "title": "West End Watch Co. Sowar Prima Automatic",
+        "handle": "west-end-watch-co-sowar-prima-automatic",
+        "description": "A distinguished vintage Swiss-made military-heritage timepiece from the iconic West End Watch Co. features a clean off-white matte dial distinguished by prominent luminescent triangle indices at 12, 6, and 9 o'clock. Embellished with the vibrant red script 'Sowar' branding, a bold red center seconds hand, an English day-date calendar display at 3 o'clock, and an integrated stainless steel three-row link bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 29500,
+        "images": [
+            "/assets/chatgpt-gemini-images/west-end-sowar.png"
+        ],
+        "metadata": {
+            "maison": "West End Watch Co.",
+            "reference": "Sowar Prima Cal. ETA 2836 Era",
+            "year": "c. 1970s-1980s",
+            "movement": "Automatic, Swiss ETA Precision Mechanical Movement",
+            "caseSize": "36mm",
+            "material": "Stainless Steel",
+            "origin": "Switzerland",
+            "condition": "Excellent",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Cosmetically very well preserved with minimal micro-abrasions visible on the polished outer bezel perimeter."
+        }
+    },
+    {
+        "title": "Seiko 5 Automatic Faceted Diamond Index",
+        "handle": "seiko-5-automatic-faceted-diamond-index",
+        "description": "An elegant vintage Seiko 5 dress watch showcasing a brilliant golden dial adorned with distinctive faceted diamond-shaped hour indicators. Outfitted with a classic day-date window at 3 o'clock and completed with a matching stainless steel oyster link bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 24500,
+        "images": [
+            "/assets/chatgpt-gemini-images/seiko-5-faceted-gold.png"
+        ],
+        "metadata": {
+            "maison": "Seiko",
+            "reference": "7S26-026R R2 (Cal. 7S26-3170 variant)",
+            "year": "c. 1996-2005",
+            "movement": "Automatic, Calibre 7S26 (21 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Light aesthetic swirling and soft surface abrasions visible on the steel bezel and bracelet from typical gentle use."
+        }
+    },
+    {
+        "title": "Seiko 5 Automatic Checkerboard Gold Dial",
+        "handle": "seiko-5-automatic-checkerboard-gold-dial",
+        "description": "A highly collectible vintage Seiko 5 boasting a unique alternating matte and gloss checkerboard patterned gold dial. Embellished with unique geometric block markers, a square gold 12 o'clock badge, a day-date complication, and an integrated block-link steel bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 26000,
+        "images": [
+            "/assets/chatgpt-gemini-images/seiko-5-checkerboard.png"
+        ],
+        "metadata": {
+            "maison": "Seiko",
+            "reference": "7009-887k (Cal. 7009-3130 variant)",
+            "year": "c. 1980s",
+            "movement": "Automatic, Calibre 7009 (17 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Honest vintage wear present with light superficial scratch marks on the crystal face and bracelet deployment clasp."
+        }
+    },
+    {
+        "title": "Seiko 5 Automatic TV Screen 'Daini'",
+        "handle": "seiko-5-automatic-tv-screen-daini",
+        "description": "A very distinctive retro 1970s Seiko 5 featuring a classic 'TV Screen' square-cushion case. The matte black dial is beautifully highlighted by a golden checkered perimeter track, matching gold hands, and the rare vintage Daini factory lightning bolt symbol at 6 o'clock.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 27000,
+        "images": [
+            "/assets/chatgpt-gemini-images/seiko-5-tv-screen.png"
+        ],
+        "metadata": {
+            "maison": "Seiko",
+            "reference": "7009-500LR (or similar 7009 retro case variant)",
+            "year": "c. 1975-1982",
+            "movement": "Automatic, Calibre 7009 (17 Jewels)",
+            "caseSize": "36mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Good",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Shows authentic vintage character with light hairline scratching distributed across the crystal and links."
+        }
+    },
+    {
+        "title": "Seiko 5 Automatic Jet Black Dial",
+        "handle": "seiko-5-automatic-jet-black-dial",
+        "description": "A contemporary classic sports watch from the Seiko 5 lineup. Features an angular, sharp-lugged stainless steel case framing a deep jet-black dial accented by high-contrast gold-plated hands, baton indices, and a clean English day-date display window.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "sport"
+        ],
+        "price_pkr": 25500,
+        "images": [
+            "/assets/chatgpt-gemini-images/seiko-5-black-gold.png"
+        ],
+        "metadata": {
+            "maison": "Seiko",
+            "reference": "SNKE97J1 (Cal. 7S26-02J0)",
+            "year": "Modern Era Production",
+            "movement": "Automatic, Calibre 7S26 (21 Jewels)",
+            "caseSize": "38mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Mint",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Flawless condition showcasing pristine high-polish and brushed steel finishes."
+        }
+    },
+    {
+        "title": "Seiko 5 Automatic Classic Gold Dial",
+        "handle": "seiko-5-automatic-classic-gold-dial",
+        "description": "The quintessential Seiko 5 everyday automatic watch. Displays a smooth, radiant gold sunburst dial populated by minimal stick markers, a Spanish-English day-date window, and a standard brushed stainless steel oyster-style linked bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "sport"
+        ],
+        "price_pkr": 23000,
+        "images": [
+            "/assets/chatgpt-gemini-images/seiko-5-classic-gold.png"
+        ],
+        "metadata": {
+            "maison": "Seiko",
+            "reference": "7S26-3180 (or modern SNXL72 style variant)",
+            "year": "Modern Era Production",
+            "movement": "Automatic, Calibre 7S26 (21 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan / Malaysia",
+            "condition": "Mint",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Presents in showroom condition with no discernible blemishes on the crystal or bracelet links."
+        }
+    },
+    {
+        "title": "Seiko 5 Automatic Chevron Textured Gold Dial",
+        "handle": "seiko-5-automatic-chevron-textured-gold-dial",
+        "description": "An incredibly rare vintage Seiko 5 boasting a unique chevron-patterned gold dial. Framed by a slate gray inner minutes track, it features a special gold crest emblem at 12 o'clock, a dual day-date tracker at 3 o'clock, and a classic multi-link stainless steel bracelet.",
+        "category_handles": [
+            "mens-watches",
+            "automatic",
+            "vintage"
+        ],
+        "price_pkr": 29500,
+        "images": [
+            "/assets/chatgpt-gemini-images/seiko-5-chevron.png"
+        ],
+        "metadata": {
+            "maison": "Seiko",
+            "reference": "7009-8000R (or similar Cal. 7009 variant)",
+            "year": "c. 1980-1988",
+            "movement": "Automatic, Calibre 7009 (17 Jewels)",
+            "caseSize": "37mm",
+            "material": "Stainless Steel",
+            "origin": "Japan",
+            "condition": "Excellent / Near-Mint",
+            "boxAndPapers": "Watch only",
+            "imperfections": "Remarkably preserved dial with exceptionally clean steel casing profile lines."
+        }
+    }
+]

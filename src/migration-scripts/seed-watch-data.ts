@@ -11,39 +11,89 @@ import {
   createRegionsWorkflow,
   createTaxRegionsWorkflow,
   deleteProductsWorkflow,
+  deleteReservationsWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
+  updateInventoryLevelsWorkflow,
   updateProductsWorkflow,
   updateStoresWorkflow,
-} from "@medusajs/medusa/core-flows"
+} from "@medusajs/core-flows"
 import fs from "fs"
 import path from "path"
 
 function loadWatchData(logger: any): any[] {
-  const candidatePaths = [
-    path.resolve(__dirname, "./data/watches.json"),
-    path.resolve(__dirname, "../data/watches.json"),
-    path.resolve(process.cwd(), "./src/migration-scripts/data/watches.json"),
-    path.resolve(process.cwd(), "../../watches.json"),
-    path.resolve(process.cwd(), "watches.json"),
-    "/home/usama125/office/medusa-ecommerce/watches.json",
+  // 1. Allow targeting a specific file via env var e.g. DATA_FILE=watches-2.json
+  const targetFile = process.env.DATA_FILE || process.env.WATCH_DATA_FILE
+  if (targetFile) {
+    const resolvedPath = path.isAbsolute(targetFile)
+      ? targetFile
+      : path.resolve(process.cwd(), targetFile)
+    if (fs.existsSync(resolvedPath)) {
+      const raw = fs.readFileSync(resolvedPath, "utf-8")
+      const parsed = JSON.parse(raw)
+      const list = Array.isArray(parsed) ? parsed : [parsed]
+      logger.info(`Loaded ${list.length} watches targeted from ${resolvedPath}`)
+      return list
+    }
+  }
+
+  // 2. Scan data directories for all json files to auto-aggregate batches
+  const dataDirs = [
+    path.resolve(__dirname, "./data"),
+    path.resolve(__dirname, "../data"),
+    path.resolve(process.cwd(), "./src/migration-scripts/data"),
+    path.resolve(process.cwd(), "../../"),
   ]
 
-  for (const p of candidatePaths) {
-    if (fs.existsSync(p)) {
-      try {
-        const raw = fs.readFileSync(p, "utf-8")
-        const parsed = JSON.parse(raw)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          logger.info(`Loaded ${parsed.length} watches from ${p}`)
-          return parsed
+  const watchMap = new Map<string, any>()
+  let filesLoaded = 0
+
+  for (const dir of dataDirs) {
+    if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
+      const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f.includes("watch"))
+      for (const file of files) {
+        const fullPath = path.join(dir, file)
+        try {
+          const content = fs.readFileSync(fullPath, "utf-8")
+          const items = JSON.parse(content)
+          if (Array.isArray(items)) {
+            items.forEach((item) => {
+              if (item && item.handle) {
+                watchMap.set(item.handle, item)
+              }
+            })
+            filesLoaded++
+          }
+        } catch (e: any) {
+          // Ignore invalid or empty JSON
         }
-      } catch (err: any) {
-        logger.error(`Failed to parse ${p}: ${err.message}`)
       }
     }
   }
 
-  throw new Error("Could not find watches.json in any expected location!")
+  if (watchMap.size > 0) {
+    logger.info(`Aggregated ${watchMap.size} unique watches across JSON files found in data directories.`)
+    return Array.from(watchMap.values())
+  }
+
+  // 3. Fallback direct paths
+  const fallbackPaths = [
+    path.resolve(__dirname, "./data/watches.json"),
+    path.resolve(process.cwd(), "./src/migration-scripts/data/watches.json"),
+    path.resolve(process.cwd(), "../../watches.json"),
+    "/home/usama125/office/medusa-ecommerce/watches.json",
+  ]
+
+  for (const p of fallbackPaths) {
+    if (fs.existsSync(p)) {
+      const parsed = JSON.parse(fs.readFileSync(p, "utf-8"))
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        logger.info(`Loaded ${parsed.length} watches from fallback: ${p}`)
+        return parsed
+      }
+    }
+  }
+
+  throw new Error("Could not find any watch data JSON files!")
 }
 
 export default async function seed_watch_data({
@@ -163,7 +213,7 @@ export default async function seed_watch_data({
     })
   }
 
-  // 6. Delete old dummy watches and existing real watches to ensure fresh, clean data
+  // 6. Delete old dummy watches only
   const dummyHandles = [
     "aurelian-meridian-diver-300",
     "vaucler-petit-seconde-blanc",
@@ -180,31 +230,36 @@ export default async function seed_watch_data({
   ]
 
   const watchData = loadWatchData(logger)
-  const incomingHandles = watchData.map((w: any) => w.handle)
-  const allTargetHandles = new Set([...dummyHandles, ...incomingHandles])
 
   const { data: allExistingProducts } = await query.graph({
     entity: "product",
-    fields: ["id", "handle"],
+    fields: [
+      "id",
+      "handle",
+      "variants.id",
+      "variants.inventory_items.inventory_item_id",
+    ],
   })
 
-  const productsToDelete = (allExistingProducts || []).filter((p: any) =>
-    allTargetHandles.has(p.handle)
+  const existingProductMap = new Map<string, any>()
+  for (const p of allExistingProducts || []) {
+    existingProductMap.set(p.handle, p)
+  }
+
+  const dummyToDelete = (allExistingProducts || []).filter((p: any) =>
+    dummyHandles.includes(p.handle)
   )
 
-  if (productsToDelete.length > 0) {
-    const idsToDelete = productsToDelete.map((p: any) => p.id)
-    logger.info(
-      `Removing ${idsToDelete.length} obsolete/target products to allow clean seed: ${productsToDelete
-        .map((p: any) => p.handle)
-        .join(", ")}`
-    )
-    await deleteProductsWorkflow(container).run({
-      input: {
-        ids: idsToDelete,
-      },
-    })
-    logger.info("Successfully cleaned up target products.")
+  if (dummyToDelete.length > 0) {
+    const idsToDelete = dummyToDelete.map((p: any) => p.id)
+    try {
+      await deleteProductsWorkflow(container).run({
+        input: { ids: idsToDelete },
+      })
+      logger.info(`Removed ${idsToDelete.length} obsolete dummy demo products.`)
+    } catch (e: any) {
+      logger.warn(`Could not delete dummy products: ${e.message}`)
+    }
   }
 
   // 7. Create/Ensure Watch Categories exist
@@ -255,10 +310,37 @@ export default async function seed_watch_data({
     }
   }
 
-  // 8. Seed the 16 Authentic Real Watch Timepieces from watches.json
-  logger.info(`Seeding ${watchData.length} authentic watch timepieces with real images...`)
+  // 8. Prepare stock location
+  const { data: stockLocations } = await query.graph({
+    entity: "stock_location",
+    fields: ["id", "name", "sales_channels.*"],
+  })
+  const stockLocation = stockLocations[0]
 
-  const productsToInput = watchData.map((seed: any) => {
+  if (stockLocation) {
+    const { data: allSalesChannels } = await query.graph({
+      entity: "sales_channel",
+      fields: ["id"],
+    })
+    const linkedIds = (stockLocation.sales_channels || []).map((s: any) => s.id)
+    const toLink = allSalesChannels.map((s: any) => s.id).filter((id: string) => !linkedIds.includes(id))
+    if (toLink.length > 0) {
+      await linkSalesChannelsToStockLocationWorkflow(container).run({
+        input: {
+          id: stockLocation.id,
+          add: toLink,
+        },
+      })
+    }
+  }
+
+  // 9. Process watches: update existing or create new
+  logger.info(`Processing ${watchData.length} authentic watch timepieces...`)
+
+  const productsToCreate: any[] = []
+  let updatedCount = 0
+
+  for (const seed of watchData) {
     const catHandles = seed.category_handles || []
     const catIds = catHandles
       .map((h: string) => {
@@ -288,101 +370,152 @@ export default async function seed_watch_data({
     const imageList =
       seed.images && seed.images.length > 0 ? seed.images : [primaryImage]
 
-    return {
-      title: seed.title,
-      handle: seed.handle,
-      description: seed.description,
-      subtitle: `Ref ${seed.metadata?.reference || ""} · ${seed.metadata?.year || ""} · ${seed.metadata?.caseSize || ""}`.trim(),
-      status: ProductStatus.PUBLISHED,
-      shipping_profile_id: shippingProfileId,
-      thumbnail: primaryImage,
-      metadata,
-      category_ids: catIds,
-      images: imageList.map((url: string) => ({ url })),
-      options: [
-        {
-          title: "Default Option",
-          values: ["Default Title"],
-        },
-      ],
-      variants: [
-        {
-          title: "Default Timepiece",
-          sku: seed.metadata?.reference || seed.handle,
-          options: {
-            "Default Option": "Default Title",
-          },
-          prices: [
+    const existingProduct = existingProductMap.get(seed.handle)
+
+    if (existingProduct) {
+      // Update existing watch details & price
+      await updateProductsWorkflow(container).run({
+        input: {
+          products: [
             {
-              currency_code: "pkr",
-              amount: pricePkr,
-            },
-            {
-              currency_code: "eur",
-              amount: priceEur,
+              id: existingProduct.id,
+              title: seed.title,
+              description: seed.description,
+              subtitle: `Ref ${seed.metadata?.reference || ""} · ${seed.metadata?.year || ""} · ${seed.metadata?.caseSize || ""}`.trim(),
+              status: ProductStatus.PUBLISHED,
+              thumbnail: primaryImage,
+              metadata,
+              images: imageList.map((url: string) => ({ url })),
             },
           ],
         },
-      ],
-      sales_channels: defaultSalesChannelId
-        ? [{ id: defaultSalesChannelId }]
-        : [],
-    }
-  })
-
-  const { result: createdProducts } = await createProductsWorkflow(container).run({
-    input: {
-      products: productsToInput,
-    },
-  })
-
-  // Ensure stock location is linked to sales channels and has inventory levels for all products
-  const { data: stockLocations } = await query.graph({
-    entity: "stock_location",
-    fields: ["id", "name", "sales_channels.*"],
-  })
-  if (stockLocations.length > 0) {
-    const stockLocation = stockLocations[0]
-
-    // Link sales channels if not linked
-    const { data: allSalesChannels } = await query.graph({
-      entity: "sales_channel",
-      fields: ["id"],
-    })
-    const linkedIds = (stockLocation.sales_channels || []).map((s: any) => s.id)
-    const toLink = allSalesChannels.map((s: any) => s.id).filter((id: string) => !linkedIds.includes(id))
-    if (toLink.length > 0) {
-      await linkSalesChannelsToStockLocationWorkflow(container).run({
-        input: {
-          id: stockLocation.id,
-          add: toLink,
-        },
       })
-    }
-
-    // Create inventory levels for all new inventory items
-    const { data: allInventoryItems } = await query.graph({
-      entity: "inventory_item",
-      fields: ["id", "location_levels.*"],
-    })
-    const unallocated = allInventoryItems.filter(
-      (item: any) => !item.location_levels || item.location_levels.length === 0
-    )
-    if (unallocated.length > 0) {
-      await createInventoryLevelsWorkflow(container).run({
-        input: {
-          inventory_levels: unallocated.map((item: any) => ({
-            location_id: stockLocation.id,
-            stocked_quantity: 1, // Single unique piece per timepiece
-            inventory_item_id: item.id,
-          })),
-        },
+      updatedCount++
+    } else {
+      // Prepare new product for creation
+      productsToCreate.push({
+        title: seed.title,
+        handle: seed.handle,
+        description: seed.description,
+        subtitle: `Ref ${seed.metadata?.reference || ""} · ${seed.metadata?.year || ""} · ${seed.metadata?.caseSize || ""}`.trim(),
+        status: ProductStatus.PUBLISHED,
+        shipping_profile_id: shippingProfileId,
+        thumbnail: primaryImage,
+        metadata,
+        category_ids: catIds,
+        images: imageList.map((url: string) => ({ url })),
+        options: [
+          {
+            title: "Default Option",
+            values: ["Default Title"],
+          },
+        ],
+        variants: [
+          {
+            title: "Default Timepiece",
+            sku: seed.metadata?.reference || seed.handle,
+            manage_inventory: true,
+            options: {
+              "Default Option": "Default Title",
+            },
+            prices: [
+              {
+                currency_code: "pkr",
+                amount: pricePkr,
+              },
+              {
+                currency_code: "eur",
+                amount: priceEur,
+              },
+            ],
+          },
+        ],
+        sales_channels: defaultSalesChannelId
+          ? [{ id: defaultSalesChannelId }]
+          : [],
       })
     }
   }
 
+  // Create new products
+  let createdCount = 0
+  if (productsToCreate.length > 0) {
+    logger.info(`Creating ${productsToCreate.length} new watches...`)
+    const { result } = await createProductsWorkflow(container).run({
+      input: {
+        products: productsToCreate,
+      },
+    })
+    createdCount = result.length
+  }
+
+  // 10. Clean up any reservations from previous test orders
+  try {
+    const { data: allReservations } = await query.graph({
+      entity: "reservation_item",
+      fields: ["id"],
+    })
+    if (allReservations && allReservations.length > 0) {
+      logger.info(`Clearing ${allReservations.length} test order reservations...`)
+      await deleteReservationsWorkflow(container).run({
+        input: {
+          ids: allReservations.map((r: any) => r.id),
+        },
+      })
+    }
+  } catch (err: any) {
+    logger.warn(`Could not clear reservations: ${err.message}`)
+  }
+
+  // 11. Ensure inventory is 1 for all items (resetting test orders/unstocked items)
+  if (stockLocation) {
+    const { data: allInventoryItems } = await query.graph({
+      entity: "inventory_item",
+      fields: ["id", "location_levels.id", "location_levels.stocked_quantity", "location_levels.location_id"],
+    })
+
+    const levelsToUpdate: any[] = []
+    const levelsToCreate: any[] = []
+
+    for (const item of allInventoryItems || []) {
+      const level = item.location_levels?.find((l: any) => l.location_id === stockLocation.id)
+      if (level) {
+        if (level.stocked_quantity !== 1) {
+          levelsToUpdate.push({
+            inventory_item_id: item.id,
+            location_id: stockLocation.id,
+            stocked_quantity: 1,
+          })
+        }
+      } else {
+        levelsToCreate.push({
+          location_id: stockLocation.id,
+          stocked_quantity: 1,
+          inventory_item_id: item.id,
+        })
+      }
+    }
+
+    if (levelsToUpdate.length > 0) {
+      await updateInventoryLevelsWorkflow(container).run({
+        input: {
+          updates: levelsToUpdate,
+        },
+      })
+    }
+
+    if (levelsToCreate.length > 0) {
+      await createInventoryLevelsWorkflow(container).run({
+        input: {
+          inventory_levels: levelsToCreate,
+        },
+      })
+    }
+    logger.info(`Re-stocked inventory: ${levelsToUpdate.length} reset to 1, ${levelsToCreate.length} newly provisioned.`)
+  }
+
   logger.info(
-    `Successfully seeded ${createdProducts.length} authentic watch timepieces with real images and inventory!`
+    `Successfully processed watches: ${updatedCount} updated/re-stocked, ${createdCount} newly created! Total active: ${watchData.length}.`
   )
   logger.info("Finished Dial Calibre Real Watch Migration.")
 }
