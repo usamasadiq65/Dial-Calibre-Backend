@@ -34,6 +34,7 @@ function loadWatchData(logger: any): any[] {
       logger.info(`Loaded ${list.length} watches targeted from ${resolvedPath}`)
       return list
     }
+    throw new Error(`Watch data file does not exist: ${resolvedPath}`)
   }
 
   // 2. Scan data directories for all json files to auto-aggregate batches
@@ -105,7 +106,28 @@ export default async function seed_watch_data({
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const productModuleService = container.resolve(ModuleRegistrationName.PRODUCT)
 
-  logger.info("Starting Dial Calibre Real Watch Data & Image Migration...")
+  const targetFile = process.env.DATA_FILE || process.env.WATCH_DATA_FILE
+  const mode = process.env.SEED_MODE || (targetFile ? "new" : "reset")
+  if (mode !== "new" && mode !== "update" && mode !== "reset") {
+    throw new Error("SEED_MODE must be new, update or reset")
+  }
+  if (mode === "update" && !targetFile) {
+    throw new Error("Update mode requires DATA_FILE or WATCH_DATA_FILE")
+  }
+  const insertOnly = mode === "new"
+  // Read and validate the batch before any database writes.
+  const watchData = loadWatchData(logger)
+  const handles = new Set<string>()
+  for (const watch of watchData) {
+    if (!watch?.handle || !watch.title || handles.has(watch.handle)) {
+      throw new Error("Each watch must have a title and a unique handle")
+    }
+    if (insertOnly && (!Number.isFinite(watch.price_pkr) || watch.price_pkr <= 0)) {
+      throw new Error(`Provide a positive PKR price for ${watch.handle}`)
+    }
+    handles.add(watch.handle)
+  }
+  logger.info(`Starting watch seed in ${mode} mode (${watchData.length} records).`)
 
   // 1. Ensure Store supports PKR currency
   const { data: stores } = await query.graph({
@@ -195,22 +217,24 @@ export default async function seed_watch_data({
   const shippingProfileId = shippingProfiles[0]?.id
 
   // 5. Unpublish/Deactivate Demo Apparel Products from customer-facing store
-  logger.info("Unpublishing demo apparel products...")
-  const demoProducts = await productModuleService.listProducts({
-    handle: ["t-shirt", "sweatshirt", "sweatpants", "shorts"],
-  })
-
-  for (const prod of demoProducts) {
-    await updateProductsWorkflow(container).run({
-      input: {
-        products: [
-          {
-            id: prod.id,
-            status: ProductStatus.DRAFT,
-          },
-        ],
-      },
+  if (mode === "reset") {
+    logger.info("Unpublishing demo apparel products...")
+    const demoProducts = await productModuleService.listProducts({
+      handle: ["t-shirt", "sweatshirt", "sweatpants", "shorts"],
     })
+
+    for (const prod of demoProducts) {
+      await updateProductsWorkflow(container).run({
+        input: {
+          products: [
+            {
+              id: prod.id,
+              status: ProductStatus.DRAFT,
+            },
+          ],
+        },
+      })
+    }
   }
 
   // 6. Delete old dummy watches only
@@ -229,10 +253,9 @@ export default async function seed_watch_data({
     "vaucler-aria-perle-bracelet",
   ]
 
-  const watchData = loadWatchData(logger)
-
   const { data: allExistingProducts } = await query.graph({
     entity: "product",
+    ...(mode !== "reset" ? { filters: { handle: Array.from(handles) } } : {}),
     fields: [
       "id",
       "handle",
@@ -250,7 +273,7 @@ export default async function seed_watch_data({
     dummyHandles.includes(p.handle)
   )
 
-  if (dummyToDelete.length > 0) {
+  if (mode === "reset" && dummyToDelete.length > 0) {
     const idsToDelete = dummyToDelete.map((p: any) => p.id)
     try {
       await deleteProductsWorkflow(container).run({
@@ -316,6 +339,9 @@ export default async function seed_watch_data({
     fields: ["id", "name", "sales_channels.*"],
   })
   const stockLocation = stockLocations[0]
+  if (insertOnly && !stockLocation) {
+    throw new Error("A stock location is required before inserting new watches")
+  }
 
   if (stockLocation) {
     const { data: allSalesChannels } = await query.graph({
@@ -335,12 +361,23 @@ export default async function seed_watch_data({
   }
 
   // 9. Process watches: update existing or create new
-  logger.info(`Processing ${watchData.length} authentic watch timepieces...`)
+  logger.info(`Processing ${watchData.length} watch records...`)
 
   const productsToCreate: any[] = []
   let updatedCount = 0
+  let skippedCount = 0
 
   for (const seed of watchData) {
+    if (mode === "update" && !existingProductMap.has(seed.handle)) {
+      skippedCount++
+      logger.info(`Skipping missing watch in update mode: ${seed.handle}`)
+      continue
+    }
+    if (insertOnly && existingProductMap.has(seed.handle)) {
+      skippedCount++
+      logger.info(`Skipping existing watch: ${seed.handle}`)
+      continue
+    }
     const catHandles = seed.category_handles || []
     const catIds = catHandles
       .map((h: string) => {
@@ -373,7 +410,7 @@ export default async function seed_watch_data({
     const existingProduct = existingProductMap.get(seed.handle)
 
     if (existingProduct) {
-      // Update existing watch details & price
+      // Update existing watch details and images; preserve variant prices and inventory
       await updateProductsWorkflow(container).run({
         input: {
           products: [
@@ -382,7 +419,7 @@ export default async function seed_watch_data({
               title: seed.title,
               description: seed.description,
               subtitle: `Ref ${seed.metadata?.reference || ""} · ${seed.metadata?.year || ""} · ${seed.metadata?.caseSize || ""}`.trim(),
-              status: ProductStatus.PUBLISHED,
+              ...(mode === "reset" ? { status: ProductStatus.PUBLISHED } : {}),
               thumbnail: primaryImage,
               metadata,
               images: imageList.map((url: string) => ({ url })),
@@ -413,7 +450,7 @@ export default async function seed_watch_data({
         variants: [
           {
             title: "Default Timepiece",
-            sku: seed.metadata?.reference || seed.handle,
+            sku: insertOnly ? seed.handle : seed.metadata?.reference || seed.handle,
             manage_inventory: true,
             options: {
               "Default Option": "Default Title",
@@ -439,6 +476,7 @@ export default async function seed_watch_data({
 
   // Create new products
   let createdCount = 0
+  const createdProductIds: string[] = []
   if (productsToCreate.length > 0) {
     logger.info(`Creating ${productsToCreate.length} new watches...`)
     const { result } = await createProductsWorkflow(container).run({
@@ -447,30 +485,52 @@ export default async function seed_watch_data({
       },
     })
     createdCount = result.length
+    createdProductIds.push(...result.map((product: any) => product.id))
   }
 
   // 10. Clean up any reservations from previous test orders
-  try {
-    const { data: allReservations } = await query.graph({
-      entity: "reservation_item",
-      fields: ["id"],
-    })
-    if (allReservations && allReservations.length > 0) {
-      logger.info(`Clearing ${allReservations.length} test order reservations...`)
-      await deleteReservationsWorkflow(container).run({
-        input: {
-          ids: allReservations.map((r: any) => r.id),
-        },
+  if (mode === "reset") {
+    try {
+      const { data: allReservations } = await query.graph({
+        entity: "reservation_item",
+        fields: ["id"],
       })
+      if (allReservations && allReservations.length > 0) {
+        logger.info(`Clearing ${allReservations.length} test order reservations...`)
+        await deleteReservationsWorkflow(container).run({
+          input: {
+            ids: allReservations.map((r: any) => r.id),
+          },
+        })
+      }
+    } catch (err: any) {
+      logger.warn(`Could not clear reservations: ${err.message}`)
     }
-  } catch (err: any) {
-    logger.warn(`Could not clear reservations: ${err.message}`)
   }
 
-  // 11. Ensure inventory is 1 for all items (resetting test orders/unstocked items)
-  if (stockLocation) {
+  // New mode stocks only products created by this run. Reset mode stocks all items.
+  if (stockLocation && (mode === "reset" || createdProductIds.length > 0)) {
+    let inventoryIds: string[] = []
+    if (insertOnly) {
+      const { data: createdProducts } = await query.graph({
+        entity: "product",
+        fields: ["variants.inventory_items.inventory_item_id"],
+        filters: { id: createdProductIds },
+      })
+      inventoryIds = Array.from(new Set<string>(
+        createdProducts.flatMap((product: any) =>
+          (product.variants || []).flatMap((variant: any) =>
+            (variant.inventory_items || []).map((item: any) => item.inventory_item_id)
+          )
+        ).filter(Boolean)
+      ))
+      if (inventoryIds.length === 0) {
+        throw new Error("New products created but inventory links were not found; no existing inventory was changed")
+      }
+    }
     const { data: allInventoryItems } = await query.graph({
       entity: "inventory_item",
+      ...(insertOnly ? { filters: { id: inventoryIds } } : {}),
       fields: ["id", "location_levels.id", "location_levels.stocked_quantity", "location_levels.location_id"],
     })
 
@@ -515,7 +575,7 @@ export default async function seed_watch_data({
   }
 
   logger.info(
-    `Successfully processed watches: ${updatedCount} updated/re-stocked, ${createdCount} newly created! Total active: ${watchData.length}.`
+    `Successfully processed watches: ${updatedCount} updated, ${createdCount} newly created, ${skippedCount} existing watches skipped. Mode: ${mode}.`
   )
   logger.info("Finished Dial Calibre Real Watch Migration.")
 }
