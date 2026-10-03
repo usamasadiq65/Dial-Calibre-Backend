@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: dialcalibre-dev-postgres
+    environment:
+      POSTGRES_USER: dialcalibre_dev
+      POSTGRES_PASSWORD: dialcalibre_local_only
+      POSTGRES_DB: dialcalibre_dev
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - dialcalibre_dev_postgres18:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dialcalibre_dev -d dialcalibre_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    container_name: dialcalibre-dev-redis
+    ports:
+      - "127.0.0.1:56379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - dialcalibre_dev_redis:/data
+volumes:
+  dialcalibre_dev_postgres18:
+  dialcalibre_dev_redis:

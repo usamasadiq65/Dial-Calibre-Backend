@@ -28,7 +28,9 @@ module.exports = defineConfig({
     workerMode: (process.env.MEDUSA_WORKER_MODE as "shared" | "worker" | "server") || "shared",
     databaseDriverOptions: {
       connection: {
-        ssl: { rejectUnauthorized: false },
+        ssl: !isProduction && process.env.DATABASE_SSL === "false"
+          ? false
+          : { rejectUnauthorized: false },
       },
       pool: {
         min: 2,

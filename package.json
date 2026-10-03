@@ -18,12 +18,17 @@
     "start": "medusa start",
     "start:server": "MEDUSA_WORKER_MODE=server medusa start",
     "start:worker": "MEDUSA_WORKER_MODE=worker medusa start",
-    "dev": "medusa develop",
+    "dev": "node scripts/local-medusa.cjs develop",
     "lint": "medusa lint",
     "seed": "medusa exec ./src/migration-scripts/seed-watch-data.ts",
     "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
     "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
-    "test:unit": "TEST_TYPE=unit NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit"
+    "test:unit": "TEST_TYPE=unit NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
+    "dev:neon": "medusa develop",
+    "db:local:up": "docker compose -f compose.dev.yml up -d --wait",
+    "db:local:stop": "docker compose -f compose.dev.yml stop",
+    "db:local:migrate": "node scripts/local-medusa.cjs db:migrate --skip-scripts",
+    "seed:local": "node scripts/local-medusa.cjs exec ./src/migration-scripts/seed-watch-data.ts"
   },
   "dependencies": {
     "@medusajs/admin-sdk": "2.18.0",
