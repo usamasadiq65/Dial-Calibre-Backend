@@ -1,62 +1,68 @@
-<p align="center">
-  <a href="https://www.medusajs.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/59018053/229103275-b5e482bb-4601-46e6-8142-244f531cebdb.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    <img alt="Medusa logo" src="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    </picture>
-  </a>
-</p>
-<h1 align="center">
-  Medusa
-</h1>
+# Dial Calibre Commerce Backend
 
-<h4 align="center">
-  <a href="https://docs.medusajs.com">Documentation</a> |
-  <a href="https://www.medusajs.com">Website</a>
-</h4>
+The commerce API and administration service for Dial Calibre. The backend uses Medusa v2 with PostgreSQL and includes custom features for watch-store workflows.
 
-<p align="center">
-  Building blocks for digital commerce
-</p>
-<p align="center">
-  <a href="https://github.com/medusajs/medusa/blob/master/CONTRIBUTING.md">
-    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" alt="PRs welcome!" />
-  </a>
-    <a href="https://www.producthunt.com/posts/medusa"><img src="https://img.shields.io/badge/Product%20Hunt-%231%20Product%20of%20the%20Day-%23DA552E" alt="Product Hunt"></a>
-  <a href="https://discord.gg/xpCwq3Kfn8">
-    <img src="https://img.shields.io/badge/chat-on%20discord-7289DA.svg" alt="Discord Chat" />
-  </a>
-  <a href="https://twitter.com/intent/follow?screen_name=medusajs">
-    <img src="https://img.shields.io/twitter/follow/medusajs.svg?label=Follow%20@medusajs" alt="Follow @medusajs" />
-  </a>
-</p>
+## Features
 
-## Compatibility
+- Medusa commerce APIs for products, regions, carts, checkout, customers, and orders
+- Custom customer wishlists, including guest wishlist synchronization
+- Appointment booking with duplicate-slot protection
+- Custom password reset and email verification routes
+- Order cancellation and order lifecycle email notifications
+- S3-compatible media storage configuration
+- Stripe payment support through Medusa's payment modules
 
-This starter is compatible with versions >= 2 of `@medusajs/medusa`. 
+## Tech stack
 
-## Getting Started
+- Node.js 20 or newer and Medusa 2.18
+- PostgreSQL 15 or newer
+- Redis for the event bus and background jobs
+- TypeScript custom modules and workflows
+- S3-compatible object storage and SMTP for configured production email/media services
 
-Visit the [Quickstart Guide](https://docs.medusajs.com/learn/installation) to set up a server.
+## Requirements
 
-Visit the [Docs](https://docs.medusajs.com/learn/installation#get-started) to learn more about our system requirements.
+- Node.js 20+
+- npm
+- PostgreSQL and Redis
 
-## What is Medusa
+## Local setup
 
-Medusa is a set of commerce modules and tools that allow you to build rich, reliable, and performant commerce applications without reinventing core commerce logic. The modules can be customized and used to build advanced ecommerce stores, marketplaces, or any product that needs foundational commerce primitives. All modules are open-source and freely available on npm.
+From this directory, install dependencies and create a local environment file:
 
-Learn more about [Medusa’s architecture](https://docs.medusajs.com/learn/introduction/architecture) and [commerce modules](https://docs.medusajs.com/learn/fundamentals/modules/commerce-modules) in the Docs.
+```bash
+npm install
+cp .env.template .env
+```
 
-## Community & Contributions
+Set at least the local `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `COOKIE_SECRET`, and CORS values in `.env`. Use unique secrets for local development; production secrets must each be at least 32 characters. Configure storage and SMTP variables when using those services. Never commit `.env` or paste secret values into issues.
 
-The community and core team are available in [GitHub Discussions](https://github.com/medusajs/medusa/discussions), where you can ask for support, discuss roadmap, and share ideas.
+Start the backend:
 
-Join our [Discord server](https://discord.com/invite/medusajs) to meet other community members.
+```bash
+npm run dev
+```
 
-## Other channels
+The API is available at [http://localhost:9000](http://localhost:9000), and the Medusa admin is at [http://localhost:9000/app](http://localhost:9000/app).
 
-- [GitHub Issues](https://github.com/medusajs/medusa/issues)
-- [Twitter](https://twitter.com/medusajs)
-- [LinkedIn](https://www.linkedin.com/company/medusajs)
-- [Medusa Blog](https://medusajs.com/blog/)
+## Useful scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local Medusa development server |
+| `npm run build` | Build the Medusa application |
+| `npm run start` | Start the built application |
+| `npm run lint` | Run Medusa lint checks |
+| `npm run seed` | Run the watch catalog seed script |
+
+## Custom code locations
+
+- `src/modules/wishlist` - customer wishlist data and service
+- `src/modules/appointment` - appointment model and service
+- `src/api/store` - custom store endpoints
+- `src/workflows` - commerce workflows, including appointment creation
+- `src/subscribers` - order, email verification, and account lifecycle handlers
+
+## Storefront connection
+
+Set the storefront's `NEXT_PUBLIC_MEDUSA_BACKEND_URL` to this server and use a publishable key created in the Medusa admin. Set `STORE_CORS`, `ADMIN_CORS`, and `AUTH_CORS` to the origins that need access.
