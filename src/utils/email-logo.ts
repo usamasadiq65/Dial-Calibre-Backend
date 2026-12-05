@@ -1,6 +1,6 @@
 // Dial Calibre Official Email Logo Asset
-// Uses verified production storefront public asset direct HTTPS URL (HTTP 200 image/jpeg).
-export const DIAL_CALIBRE_LOGO_URL = "https://www.dialcalibre.pk/images/logo/logo.jpeg"
+// Use the live Modal storefront asset so emails do not depend on the paused Vercel domain.
+export const DIAL_CALIBRE_LOGO_URL = "https://f-mulbscs-065--dialcalibre-store.us-east.modal.run/images/logo/logo.jpeg"
 
 export const DIAL_CALIBRE_EMAIL_HEADER = `
   <div style="text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 2px solid #000000;">

@@ -1,6 +1,7 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
+import { getStorefrontUrl } from "../utils/storefront-url"
 
 type ShipmentCreatedEventData = {
   id: string
@@ -48,7 +49,7 @@ export default async function shipmentCreatedHandler({
       .filter(Boolean)
 
     const trackingNumberStr = trackingNumbers.join(", ") || "Issued at Courier Desk"
-    const trackingUrlStr = trackingUrls[0] || `${process.env.STORE_URL || "https://dialcalibre.pk"}/pk/order/${order.id}/confirmed`
+    const trackingUrlStr = trackingUrls[0] || `${getStorefrontUrl()}/pk/order/${order.id}/confirmed`
 
     console.log(`\n==================================================`)
     console.log(`[ShipmentCreatedSubscriber] SHIPMENT CREATED FOR ORDER: ${displayId} (${order.id})`)
@@ -92,7 +93,7 @@ export default async function shipmentCreatedHandler({
             Need help or want to check arrival status? Contact our concierge:
           </p>
           <p style="font-size: 12px; color: #000000; margin: 0; font-weight: 500;">
-            WhatsApp: <strong style="color: #000000; font-weight: 800;">+92 300 204 4400</strong> | Email: <strong style="color: #000000; font-weight: 800;">clients@dialcalibre.com</strong>
+            WhatsApp: <strong style="color: #000000; font-weight: 800;">+92 3194843145</strong> | Email: <strong style="color: #000000; font-weight: 800;">orders@dialcalibre.pk</strong>
           </p>
         </div>
       `,

@@ -3,6 +3,7 @@ import { generateResetPasswordTokenWorkflow } from "@medusajs/core-flows"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { sendEmail } from "../../../../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../../../../utils/email-logo"
+import { getStorefrontUrl } from "../../../../utils/storefront-url"
 
 export async function POST(
   req: MedusaRequest<{ email: string }>,
@@ -32,7 +33,7 @@ export async function POST(
     })
 
     if (token) {
-      const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
+      const storefrontUrl = getStorefrontUrl()
       const resetUrl = `${storefrontUrl}/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(normalizedEmail)}`
 
       console.log(`[PasswordResetAPI] Dispatching password reset email to: ${normalizedEmail}`)

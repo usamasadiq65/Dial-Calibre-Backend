@@ -1,5 +1,9 @@
 /dist
 .env
+.env.development.template
+.env.local
+.env.local.backup
+.env.template
 .DS_Store
 /uploads
 /node_modules
@@ -26,3 +30,23 @@ build
 .medusa
 .env.development.local
 .local-db/
+
+
+
+README.md
+
+# Dependencies
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local databases and generated files
+.medusa/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+!.env.template
+.env.template

@@ -1,6 +1,7 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
+import { getStorefrontUrl } from "../utils/storefront-url"
 
 type PasswordResetEventData = {
   entity_id: string
@@ -17,7 +18,7 @@ export default async function passwordResetHandler({
     return
   }
 
-  const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
+  const storefrontUrl = getStorefrontUrl()
   
   // Point directly to /reset-password route on storefront
   const resetUrl = `${storefrontUrl}/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(entity_id)}`

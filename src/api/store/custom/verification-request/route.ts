@@ -3,6 +3,7 @@ import { Modules } from "@medusajs/framework/utils"
 import type { IAuthModuleService } from "@medusajs/framework/types"
 import { sendEmail } from "../../../../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../../../../utils/email-logo"
+import { getStorefrontUrl } from "../../../../utils/storefront-url"
 
 export async function POST(
   req: MedusaRequest<{ email: string }>,
@@ -64,7 +65,7 @@ export async function POST(
       })
     }
 
-    const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
+    const storefrontUrl = getStorefrontUrl()
     const confirmUrl = `${storefrontUrl}/verify-account?code=${encodeURIComponent(code)}&email=${encodeURIComponent(normalizedEmail)}`
 
     console.log(`[VerificationRequestAPI] Dispatching verification email to: ${normalizedEmail}`)

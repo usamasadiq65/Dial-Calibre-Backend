@@ -1,6 +1,7 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { sendEmail } from "../utils/send-email"
 import { DIAL_CALIBRE_EMAIL_HEADER } from "../utils/email-logo"
+import { getStorefrontUrl } from "../utils/storefront-url"
 
 type EmailVerificationEventData = {
   entity_id: string
@@ -17,7 +18,7 @@ export default async function emailVerificationHandler({
     return
   }
 
-  const storefrontUrl = process.env.STORE_URL || "https://dialcalibre.pk"
+  const storefrontUrl = getStorefrontUrl()
   
   // Point directly to /verify-account route on storefront
   const confirmUrl = `${storefrontUrl}/verify-account?code=${encodeURIComponent(code)}&email=${encodeURIComponent(entity_id)}`

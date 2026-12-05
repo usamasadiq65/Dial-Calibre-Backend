@@ -14,6 +14,7 @@
     "medusa"
   ],
   "scripts": {
+    "prebuild": "node deploy/disable-admin-password-reset.cjs",
     "build": "medusa build",
     "start": "medusa start",
     "start:server": "MEDUSA_WORKER_MODE=server medusa start",
